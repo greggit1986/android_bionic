@@ -68,37 +68,41 @@ int sigaction64(int __signal, const struct sigaction64* _Nullable __new_action, 
 
 int siginterrupt(int __signal, int __flag);
 
-sighandler_t _Nonnull signal(int __signal, sighandler_t _Nullable __handler);
-int sigaddset(sigset_t* _Nonnull __set, int __signal);
+#if __ANDROID_API__ >= 21
+   sighandler_t _Nonnull signal(int __signal, sighandler_t _Nullable __handler);
+   int sigaddset(sigset_t* _Nonnull __set, int __signal);
 
-#if __BIONIC_AVAILABILITY_GUARD(28)
-int sigaddset64(sigset64_t* _Nonnull __set, int __signal) __INTRODUCED_IN(28);
-#endif /* __BIONIC_AVAILABILITY_GUARD(28) */
+   #if __BIONIC_AVAILABILITY_GUARD(28)
+   int sigaddset64(sigset64_t* _Nonnull __set, int __signal) __INTRODUCED_IN(28);
+   #endif /* __BIONIC_AVAILABILITY_GUARD(28) */
 
-int sigdelset(sigset_t* _Nonnull __set, int __signal);
+   int sigdelset(sigset_t* _Nonnull __set, int __signal);
 
-#if __BIONIC_AVAILABILITY_GUARD(28)
-int sigdelset64(sigset64_t* _Nonnull __set, int __signal) __INTRODUCED_IN(28);
-#endif /* __BIONIC_AVAILABILITY_GUARD(28) */
+   #if __BIONIC_AVAILABILITY_GUARD(28)
+   int sigdelset64(sigset64_t* _Nonnull __set, int __signal) __INTRODUCED_IN(28);
+   #endif /* __BIONIC_AVAILABILITY_GUARD(28) */
 
-int sigemptyset(sigset_t* _Nonnull __set);
+   int sigemptyset(sigset_t* _Nonnull __set);
 
-#if __BIONIC_AVAILABILITY_GUARD(28)
-int sigemptyset64(sigset64_t* _Nonnull __set) __INTRODUCED_IN(28);
-#endif /* __BIONIC_AVAILABILITY_GUARD(28) */
+   #if __BIONIC_AVAILABILITY_GUARD(28)
+   int sigemptyset64(sigset64_t* _Nonnull __set) __INTRODUCED_IN(28);
+   #endif /* __BIONIC_AVAILABILITY_GUARD(28) */
 
-int sigfillset(sigset_t* _Nonnull __set);
+   int sigfillset(sigset_t* _Nonnull __set);
 
-#if __BIONIC_AVAILABILITY_GUARD(28)
-int sigfillset64(sigset64_t* _Nonnull __set) __INTRODUCED_IN(28);
-#endif /* __BIONIC_AVAILABILITY_GUARD(28) */
+   #if __BIONIC_AVAILABILITY_GUARD(28)
+   int sigfillset64(sigset64_t* _Nonnull __set) __INTRODUCED_IN(28);
+   #endif /* __BIONIC_AVAILABILITY_GUARD(28) */
 
-int sigismember(const sigset_t* _Nonnull __set, int __signal);
+   int sigismember(const sigset_t* _Nonnull __set, int __signal);
 
-#if __BIONIC_AVAILABILITY_GUARD(28)
-int sigismember64(const sigset64_t* _Nonnull __set, int __signal) __INTRODUCED_IN(28);
-#endif /* __BIONIC_AVAILABILITY_GUARD(28) */
+   #if __BIONIC_AVAILABILITY_GUARD(28)
+   int sigismember64(const sigset64_t* _Nonnull __set, int __signal) __INTRODUCED_IN(28);
+   #endif /* __BIONIC_AVAILABILITY_GUARD(28) */
 
+#else
+// Implemented as static inlines before 21.
+#endif
 
 int sigpending(sigset_t* _Nonnull __set);
 
@@ -223,5 +227,7 @@ int str2sig(const char* _Nonnull __name, int* _Nonnull __signal) __INTRODUCED_IN
 
 
 __END_DECLS
+
+#include <android/legacy_signal_inlines.h>
 
 #endif
