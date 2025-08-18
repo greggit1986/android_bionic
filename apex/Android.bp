@@ -41,6 +41,14 @@ apex {
         "libc_malloc_debug",
         "libc_malloc_hooks",
     ],
+    arch: {
+        arm64: {
+            native_shared_libs: [
+                "libc_hwasan",
+                "libclang_rt.hwasan",
+            ],
+        },
+    },
     binaries: [
         "linkerconfig",
     ],
@@ -58,7 +66,6 @@ apex {
         "bionic-linker-config",
     ],
     updatable: false,
-    generate_hashtree: false,
 }
 
 sdk {
@@ -85,6 +92,7 @@ sdk {
         "crtbegin_so",
         "crtend_android",
         "crtend_so",
+        "crt_pad_segment",
     ],
 }
 

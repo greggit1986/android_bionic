@@ -42,10 +42,6 @@
 #include "linker_logger.h"
 #include "linker_soinfo.h"
 
-#ifdef LD_SHIM_LIBS
-#include "linker_debug.h"
-#endif
-
 #include <string>
 #include <vector>
 
@@ -55,7 +51,7 @@
 #define ELFW(what) ELF32_ ## what
 #endif
 
-#define SUPPORTED_DT_FLAGS_1 (DF_1_NOW | DF_1_GLOBAL | DF_1_NODELETE | DF_1_PIE)
+#define SUPPORTED_DT_FLAGS_1 (DF_1_NOW | DF_1_GLOBAL | DF_1_NODELETE | DF_1_PIE | DF_1_ORIGIN)
 
 // Class used construct version dependency graph.
 class VersionTracker {
@@ -76,7 +72,7 @@ class VersionTracker {
 };
 
 static constexpr const char* kBionicChangesUrl =
-    "https://android.googlesource.com/platform/bionic/+/master/"
+    "https://android.googlesource.com/platform/bionic/+/main/"
     "android-changes-for-ndk-developers.md";
 
 soinfo* get_libdl_info(const soinfo& linker_si);
@@ -84,22 +80,6 @@ soinfo* get_libdl_info(const soinfo& linker_si);
 soinfo* find_containing_library(const void* p);
 
 int open_executable(const char* path, off64_t* file_offset, std::string* realpath);
-
-#ifdef LD_SHIM_LIBS
-typedef std::pair<std::string, std::string> ShimDescriptor;
-void parse_LD_SHIM_LIBS(const char* path);
-std::vector<const ShimDescriptor*> shim_matching_pairs(const char* path);
-
-template<typename F>
-void for_each_matching_shim(const char* path, F action) {
-  if (path == nullptr) return;
-  INFO("Finding shim libs for \"%s\"", path);
-  for (const auto& one_pair : shim_matching_pairs(path)) {
-    INFO("Injecting shim lib \"%s\" as needed for %s", one_pair->second.c_str(), path);
-    action(one_pair->second.c_str());
-  }
-}
-#endif
 
 void do_android_get_LD_LIBRARY_PATH(char*, size_t);
 void do_android_update_LD_LIBRARY_PATH(const char* ld_library_path);
@@ -123,14 +103,13 @@ bool do_dlsym(void* handle, const char* sym_name,
 
 int do_dladdr(const void* addr, Dl_info* info);
 
-// void ___cfi_slowpath(uint64_t CallSiteTypeId, void *Ptr, void *Ret);
-// void ___cfi_slowpath_diag(uint64_t CallSiteTypeId, void *Ptr, void *DiagData, void *Ret);
-void ___cfi_fail(uint64_t CallSiteTypeId, void* Ptr, void *DiagData, void *Ret);
-
 void set_application_target_sdk_version(int target);
 int get_application_target_sdk_version();
 
 bool get_transparent_hugepages_supported();
+
+void set_16kb_appcompat_mode(bool enable_app_compat);
+bool get_16kb_appcompat_mode();
 
 enum {
   /* A regular namespace is the namespace with a custom search path that does
@@ -203,6 +182,8 @@ struct address_space_params {
 int get_application_target_sdk_version();
 ElfW(Versym) find_verdef_version_index(const soinfo* si, const version_info* vi);
 bool validate_verdef_section(const soinfo* si);
+bool relocate_relr(const ElfW(Relr) * begin, const ElfW(Relr) * end, ElfW(Addr) load_bias,
+                   bool has_memtag_globals);
 
 struct platform_properties {
 #if defined(__aarch64__)

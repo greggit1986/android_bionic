@@ -55,8 +55,6 @@ __RCSID("$NetBSD: sethostent.c,v 1.20 2014/03/17 13:24:23 christos Exp $");
 #include "hostent.h"
 #include "resolv_private.h"
 
-#include "hosts_cache.h"
-
 #ifndef _REENTRANT
 void	res_close(void);
 #endif
@@ -111,11 +109,6 @@ _hf_gethtbyname(void *rv, void *cb_data, va_list ap)
 	/* NOSTRICT skip string len */(void)va_arg(ap, int);
 	af = va_arg(ap, int);
 
-	int rc = hc_gethtbyname(name, af, info);
-	if (rc != NETDB_INTERNAL) {
-		return (rc == NETDB_SUCCESS ? NS_SUCCESS : NS_NOTFOUND);
-	}
-
 #if 0
 	{
 		res_state res = __res_get_state();
@@ -164,6 +157,7 @@ _hf_gethtbyname2(const char *name, int af, struct getnamaddr *info)
 
 	if ((ptr = buf = malloc(len = info->buflen)) == NULL) {
 		*info->he = NETDB_INTERNAL;
+		endhostent_r(&hf);
 		return NULL;
 	}
 
@@ -204,7 +198,7 @@ _hf_gethtbyname2(const char *name, int af, struct getnamaddr *info)
 				HENT_SCOPY(aliases[anum], hp->h_aliases[anum],
 				    ptr, len);
 			}
-			ptr = (void *)ALIGN(ptr);
+			ptr = __builtin_align_up(ptr, sizeof(uintptr_t));
 			if ((size_t)(ptr - buf) >= info->buflen)
 				goto nospc;
 		}
@@ -248,6 +242,7 @@ _hf_gethtbyname2(const char *name, int af, struct getnamaddr *info)
 	return hp;
 nospc:
 	*info->he = NETDB_INTERNAL;
+	endhostent_r(&hf);
 	free(buf);
 	errno = ENOSPC;
 	return NULL;
